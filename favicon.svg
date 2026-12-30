@@ -1,0 +1,58 @@
+<svg width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="bgGrad" cx="50%" cy="42%" r="70%">
+      <stop offset="0%" stop-color="#182233"/>
+      <stop offset="100%" stop-color="#0c1016"/>
+    </radialGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffe08a"/>
+      <stop offset="100%" stop-color="#ffce54"/>
+    </linearGradient>
+    <radialGradient id="sweepGrad" cx="128" cy="128" r="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#5fd97a" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#5fd97a" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="circleClip">
+      <circle cx="128" cy="128" r="112"/>
+    </clipPath>
+  </defs>
+
+  <!-- background -->
+  <circle cx="128" cy="128" r="120" fill="url(#bgGrad)" stroke="#3a4a63" stroke-width="4"/>
+
+  <g clip-path="url(#circleClip)">
+    <!-- radar rings -->
+    <circle cx="128" cy="128" r="88" fill="none" stroke="#263042" stroke-width="2"/>
+    <circle cx="128" cy="128" r="60" fill="none" stroke="#263042" stroke-width="2"/>
+    <circle cx="128" cy="128" r="32" fill="none" stroke="#263042" stroke-width="2"/>
+    <line x1="16" y1="128" x2="240" y2="128" stroke="#263042" stroke-width="2"/>
+    <line x1="128" y1="16" x2="128" y2="240" stroke="#263042" stroke-width="2"/>
+
+    <!-- radar sweep -->
+    <path d="M128,128 L128,20 A108,108 0 0,1 210,80 Z" fill="url(#sweepGrad)"/>
+
+    <!-- blips -->
+    <circle cx="168" cy="92" r="4" fill="#5fd97a"/>
+    <circle cx="96" cy="176" r="3.5" fill="#5fb6d9"/>
+    <circle cx="180" cy="168" r="3" fill="#e6685f"/>
+  </g>
+
+  <!-- crossed swords, centered -->
+  <g transform="translate(128,132)">
+    <g transform="rotate(-40)">
+      <rect x="-4" y="-58" width="8" height="70" rx="2" fill="url(#goldGrad)"/>
+      <rect x="-14" y="-64" width="28" height="9" rx="2" fill="url(#goldGrad)"/>
+      <rect x="-6" y="10" width="12" height="16" rx="2" fill="#7c8ba1"/>
+      <polygon points="0,-64 -6,-78 6,-78" fill="url(#goldGrad)"/>
+    </g>
+    <g transform="rotate(40)">
+      <rect x="-4" y="-58" width="8" height="70" rx="2" fill="url(#goldGrad)"/>
+      <rect x="-14" y="-64" width="28" height="9" rx="2" fill="url(#goldGrad)"/>
+      <rect x="-6" y="10" width="12" height="16" rx="2" fill="#7c8ba1"/>
+      <polygon points="0,-64 -6,-78 6,-78" fill="url(#goldGrad)"/>
+    </g>
+  </g>
+
+  <!-- outer ring accent -->
+  <circle cx="128" cy="128" r="120" fill="none" stroke="url(#goldGrad)" stroke-width="3" opacity="0.85"/>
+</svg>

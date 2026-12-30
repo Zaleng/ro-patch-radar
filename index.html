@@ -1,0 +1,1517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RO GGT Patch Radar - ติดตามแพตช์และไอเทมใหม่ Ragnarok Online</title>
+<meta name="description" content="ติดตามการเปลี่ยนแปลงแพตช์ Ragnarok Online: ไอเทมใหม่ ไอเทมที่ถูกแก้ไขหรือลบ พร้อมเปรียบเทียบคำอธิบาย Ragnarok Online patch and item change tracker.">
+<link rel="canonical" href="https://zaleng.github.io/ro-patch-radar/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://zaleng.github.io/ro-patch-radar/">
+<meta property="og:title" content="RO GGT Patch Radar - ติดตามแพตช์และไอเทมใหม่ Ragnarok Online">
+<meta property="og:description" content="ติดตามการเปลี่ยนแปลงแพตช์ Ragnarok Online: ไอเทมใหม่ ไอเทมที่ถูกแก้ไขหรือลบ พร้อมเปรียบเทียบคำอธิบาย Ragnarok Online patch and item change tracker.">
+<meta property="og:image" content="https://zaleng.github.io/ro-patch-radar/icon-192.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
+<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
+<style>
+  :root {
+    --bg: #0c1016;
+    --panel: #131a24;
+    --tooltip: #1c2431;
+    --tooltip-border: #3a4a63;
+    --gold: #ffce54;
+    --text: #d7dde5;
+    --muted: #7c8ba1;
+    --added: #5fd97a;
+    --removed: #e6685f;
+    --changed: #5fb6d9;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", "Noto Sans Thai", Tahoma, sans-serif;
+    font-size: 14px;
+  }
+  header {
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid #1e2733;
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  header h1 {
+    font-size: 18px;
+    margin: 0;
+    color: var(--gold);
+    letter-spacing: 0.3px;
+    font-weight: 600;
+  }
+  header .sub {
+    color: var(--muted);
+    font-size: 12px;
+  }
+  nav {
+    display: flex;
+    gap: 4px;
+    padding: 12px 24px 0;
+  }
+  nav button {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    padding: 8px 14px;
+    cursor: pointer;
+    font-size: 13px;
+    border-bottom: 2px solid transparent;
+  }
+  nav button.active {
+    color: var(--gold);
+    border-bottom-color: var(--gold);
+  }
+  main { padding: 16px 24px 40px; }
+  .toolbar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  input[type="text"] {
+    background: var(--panel);
+    border: 1px solid #263042;
+    color: var(--text);
+    padding: 8px 12px;
+    border-radius: 4px;
+    width: 280px;
+    font-size: 13px;
+  }
+  select {
+    background: var(--panel);
+    border: 1px solid #263042;
+    color: var(--text);
+    padding: 8px 10px;
+    border-radius: 4px;
+    font-size: 13px;
+  }
+  .count-pill {
+    background: var(--panel);
+    border: 1px solid #263042;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(540px, 100%), 1fr));
+    gap: 12px;
+  }
+  .grid.npcs { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+  .item-card {
+    background: var(--tooltip);
+    border: 1px solid var(--tooltip-border);
+    border-radius: 3px;
+    padding: 10px 12px;
+    cursor: default;
+  }
+  .item-card { display: flex; gap: 10px; }
+  .item-card .icon-wrap {
+    flex: none;
+    width: 96px;
+    height: 96px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .item-card .icon-wrap img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .item-card .icon-wrap .no-icon { font-size: 32px; color: #3a4a63; }
+  .item-card .body { flex: 1; min-width: 140px; }
+  .item-card .id { color: var(--muted); font-size: 11px; font-family: monospace; }
+  .item-card .name { color: var(--gold); font-weight: 600; margin: 2px 0 6px; }
+  .item-card .desc { font-size: 12px; line-height: 1.5; color: var(--text); }
+  .item-card .desc div { white-space: pre-wrap; }
+  .item-card .desc .desc-revoked { text-decoration: line-through; opacity: 0.75; }
+  .item-card .desc .desc-notice { color: #ff9d3d; font-weight: 600; margin-top: 4px; }
+  .item-card .props {
+    margin-top: 8px;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+  .item-card .props .prop-row { color: var(--text); overflow-wrap: anywhere; word-break: break-all; }
+  .item-card.rich .ic-left { min-width: 0; }
+  /* off-screen cards are not laid out or painted until scrolled near */
+  .item-card.rich { content-visibility: auto; contain-intrinsic-size: auto 420px; }
+  .npc-card { content-visibility: auto; contain-intrinsic-size: auto 90px; }
+  .item-card .props details { margin-top: 6px; font-size: 11px; color: var(--muted); }
+  .item-card .props details summary { cursor: pointer; }
+  .item-card .props details .arr { margin-top: 3px; font-family: monospace; color: var(--text); overflow-wrap: anywhere; word-break: break-all; max-height: 120px; overflow-y: auto; }
+  .item-card .props .prop-row .k { color: var(--muted); }
+  .item-card .props .auto-parsed-label {
+    margin-top: 6px;
+    margin-bottom: 2px;
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 0.03em;
+  }
+  .badge {
+    display: inline-block;
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 3px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+  .badge.added { background: rgba(95,217,122,0.15); color: var(--added); }
+  .badge.changed { background: rgba(95,182,217,0.15); color: var(--changed); }
+  .badge.removed { background: rgba(230,104,95,0.15); color: var(--removed); }
+
+  .diff-section { margin-bottom: 28px; }
+  .diff-section h2 {
+    font-size: 14px;
+    margin: 0 0 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #1e2733;
+  }
+  .diff-section.added h2 { color: var(--added); }
+  .diff-section.changed h2 { color: var(--changed); }
+  .diff-section.removed h2 { color: var(--removed); }
+
+  .field-diff { font-size: 12px; margin-top: 4px; padding-left: 4px; }
+  .field-diff .field-name { color: var(--muted); }
+  .field-diff .from { color: var(--removed); text-decoration: line-through; }
+  .field-diff .to { color: var(--added); }
+  .field-diff-block {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--tooltip-border);
+  }
+
+  .empty {
+    color: var(--muted);
+    padding: 40px 0;
+    text-align: center;
+    font-size: 13px;
+  }
+  .meta-line { color: var(--muted); font-size: 12px; margin-bottom: 16px; }
+
+  /* Item card — laid out like the Thai RO item pages.
+     Colors are tweakable here: blue = section headers only, gold = item name,
+     teal = property labels, green/red = allowed/forbidden. */
+  .item-card.rich {
+    /* official-page palette: blue frames/labels, yellow name, white text boxes */
+    --ic-blue: #1d63c8;
+    --ic-blue-dark: #134a9e;
+    --ic-blue-light: #3d8ff0;
+    --ic-frame: #9db3d6;
+    --ic-name-text: #fff23a;
+    --ic-ok: #2fae3f;
+    --ic-no: #e0312b;
+    /* re-point the shared vars so badges / diff text stay readable on white */
+    --text: #111;
+    --muted: #5b6b84;
+    --added: #17803a;
+    --removed: #c0392b;
+    --changed: #1b6fd1;
+    --gold: #b36b00;
+    background: #fff; color: #111;
+    border: 1px solid #b9c9e2; border-radius: 6px; padding: 14px;
+    display: grid;
+    grid-template-columns: 214px 1fr;
+    gap: 10px 16px;
+    align-items: start;
+  }
+  /* picture frame: thick blue border with a dashed inner line */
+  .item-card.rich .ic-art {
+    position: relative;
+    width: 100%; aspect-ratio: 1 / 1;
+    border: 4px solid var(--ic-blue); border-radius: 8px;
+    background: linear-gradient(#f4f9ff, #dcebfb);
+    box-shadow: 0 0 0 2px #fff, 0 0 0 3px var(--ic-frame);
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+  }
+  .item-card.rich .ic-art::after {
+    content: ""; position: absolute; inset: 6px; border: 1px dashed #4f7fc4; border-radius: 4px; pointer-events: none;
+  }
+  .item-card.rich .ic-art img { max-width: 86%; max-height: 86%; object-fit: contain; position: relative; z-index: 1; }
+  .item-card.rich .ic-art .no-icon { font-size: 32px; color: #7f95b8; }
+  /* costume turntable: sheet = 8 directions x 2 genders */
+  .item-card.rich .ic-turn { width: 90%; aspect-ratio: 1 / 1; background-repeat: no-repeat; background-size: 800% 200%; image-rendering: pixelated; cursor: grab; touch-action: pan-y; user-select: none; position: relative; z-index: 1; }
+  .item-card.rich .ic-turn-btn { position: absolute; z-index: 2; bottom: 8px; width: 28px; height: 28px; padding: 0; border: 1px solid var(--ic-blue); border-radius: 50%; background: #fff; color: var(--ic-blue); font-weight: 800; cursor: pointer; }
+  .item-card.rich .ic-turn-btn[data-step="-1"] { left: 10px; }
+  .item-card.rich .ic-turn-btn[data-step="1"] { right: 10px; }
+  .item-card.rich .ic-turn-btn[data-sex] { bottom: auto; top: 10px; right: 10px; }
+  .item-card.rich .ic-still, .item-card.rich .ic-spin { display: contents; }
+  .item-card.rich .ic-still[hidden], .item-card.rich .ic-spin[hidden] { display: none; }
+  .item-card.rich .ic-view-btn { position: absolute; z-index: 2; top: 10px; left: 10px; padding: 3px 9px; border: 1px solid var(--ic-blue); border-radius: 14px; background: #fff; color: var(--ic-blue); font-size: 11px; font-weight: 800; cursor: pointer; }
+  /* name plate: blue bar, yellow text */
+  .item-card.rich .ic-name {
+    margin-top: 14px; padding: 8px 8px; border-radius: 6px; text-align: center;
+    background: linear-gradient(var(--ic-blue-light), var(--ic-blue) 60%, var(--ic-blue-dark));
+    border: 2px solid #fff; box-shadow: 0 0 0 1px var(--ic-blue);
+    color: var(--ic-name-text); font-weight: 800; font-size: 15px; line-height: 1.25;
+    text-shadow: 0 1px 2px rgba(0,0,40,0.65);
+    word-break: break-word;
+  }
+  .item-card.rich .ic-id { margin-top: 4px; color: var(--muted); font-size: 11px; font-family: monospace; text-align: center; }
+  /* property rows: blue label tab + white value box with a leading ":" */
+  .item-card.rich .ic-props { width: 100%; border-collapse: separate; border-spacing: 0 5px; margin-top: 6px; font-size: 13px; }
+  .item-card.rich .ic-props th {
+    background: linear-gradient(var(--ic-blue-light), var(--ic-blue));
+    color: #fff; text-align: left; font-weight: 700; text-shadow: 0 1px 1px rgba(0,0,40,0.4);
+    padding: 3px 8px 3px 10px; white-space: nowrap; width: 108px; min-width: 108px;
+    border: 2px solid var(--ic-blue); border-right: 0; border-radius: 12px 0 0 12px;
+  }
+  .item-card.rich .ic-props td {
+    background: #fff; color: #0b2a55; font-weight: 700;
+    border: 2px solid var(--ic-blue); border-left: 0; border-radius: 0 12px 12px 0;
+    padding: 3px 10px 3px 6px; overflow-wrap: anywhere;
+  }
+  .item-card.rich .ic-props td::before { content: ": "; margin-right: 4px; }
+  .item-card.rich .ic-raw { margin-top: 8px; font-size: 11px; color: var(--muted); }
+  .item-card.rich .ic-raw summary { cursor: pointer; }
+  .item-card.rich .ic-raw .arr {
+    margin-top: 3px; padding: 4px 6px; background: #f1f5fb; border: 1px solid #c3cfe3; border-radius: 4px;
+    font-family: monospace; color: #111; overflow-wrap: anywhere; word-break: break-all; max-height: 110px; overflow-y: auto;
+    white-space: pre-wrap;
+  }
+  /* fallback (structured props) rows on the light background */
+  .item-card.rich .props .prop-row { color: #111; }
+  .item-card.rich .props .prop-row .k { color: var(--ic-blue-dark); font-weight: 700; }
+  .item-card.rich .props .auto-parsed-label { color: var(--muted); }
+  .item-card.rich .props details { color: var(--muted); }
+  .item-card.rich .props details .arr { color: #111; }
+  /* section banner: blue gradient with slanted end */
+  .item-card.rich .ic-head {
+    display: inline-block; min-width: 62%;
+    background: linear-gradient(90deg, var(--ic-blue-dark), var(--ic-blue-light) 70%, #cfe3fb);
+    color: #fff; font-weight: 800; font-size: 17px; text-shadow: 0 1px 2px rgba(0,0,40,0.55);
+    padding: 6px 40px 6px 14px; border-radius: 6px 0 0 0;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 26px) 100%, 0 100%);
+  }
+  /* description box: blue frame with a light inner bevel */
+  .item-card.rich .ic-right { min-width: 0; }
+  .item-card.rich .ic-desc {
+    border: 3px solid var(--ic-blue); border-radius: 0 4px 4px 4px; background: #fff; color: #111;
+    box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 5px #c3cfe3;
+    padding: 14px 16px; min-height: 120px; font-size: 13px; line-height: 1.75;
+  }
+  .item-card.rich .ic-desc div { white-space: pre-wrap; }
+  .item-card.rich .ic-desc .desc-revoked { text-decoration: line-through; opacity: 0.7; }
+  .item-card.rich .ic-desc .desc-notice { color: #d96a00; font-weight: 700; margin-top: 4px; }
+  .item-card.rich .ic-desc .auto-parsed-label { color: var(--muted); }
+  /* permission table: blue header row, white cells, big green check / red cross */
+  .item-card.rich .perms {
+    display: grid; grid-template-columns: repeat(var(--perm-cols, 5), 1fr);
+    margin: 14px 8px 0; border: 3px solid var(--ic-blue); background: #fff; overflow: hidden;
+  }
+  .item-card.rich .perm + .perm { border-left: 2px solid var(--ic-blue); }
+  .item-card.rich .perm .perm-h {
+    background: var(--ic-blue); color: #fff; text-align: center; padding: 6px 2px;
+    font-size: 13px; font-weight: 800; line-height: 1.2; min-height: 40px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .item-card.rich .perm .perm-v { background: #fff; text-align: center; padding: 8px 6px; font-size: 30px; font-weight: 900; line-height: 1.1; }
+  .item-card.rich .perm.ok .perm-v { color: var(--ic-ok); }
+  .item-card.rich .perm.no .perm-v { color: var(--ic-no); }
+  /* extra diff blocks inside the card */
+  .item-card.rich .field-diff-block { border-top-color: #c3cfe3; }
+  @media (max-width: 520px) {
+    .item-card.rich { grid-template-columns: 1fr; }
+    .item-card.rich .ic-art { max-width: 220px; margin: 0 auto; }
+    .item-card.rich .perms { margin: 14px 0 0; }
+  }
+
+  /* Blacksmith Blessing (BSB) event watch */
+  .bsb-banner {
+    --bsb-accent: var(--changed);
+    position: relative;
+    background: linear-gradient(135deg, #1b2434 0%, #131a24 60%);
+    border: 1px solid #2b3850;
+    border-left: 4px solid var(--bsb-accent);
+    border-radius: 10px;
+    padding: 16px 18px 14px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.35);
+  }
+  .bsb-banner.on {
+    --bsb-accent: var(--gold);
+    background:
+      radial-gradient(circle at 0% 0%, rgba(255,206,84,0.13), transparent 55%),
+      linear-gradient(135deg, #1d2536 0%, #131a24 60%);
+    border-color: rgba(255,206,84,0.35);
+  }
+  .bsb-top { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+  .bsb-img {
+    flex: none; width: 76px; height: 76px; border-radius: 12px;
+    background: radial-gradient(circle, #1a2436, #0b0f16);
+    border: 1px solid #2b3850;
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+  }
+  .bsb-banner.on .bsb-img { border-color: rgba(255,206,84,0.55); box-shadow: 0 0 16px rgba(255,206,84,0.25); }
+  .bsb-img img { max-width: 88%; max-height: 88%; object-fit: contain; }
+  .bsb-banner h2 { font-size: 16px; margin: 0 0 4px; color: #f2f5fa; line-height: 1.3; }
+  .bsb-banner .bsb-tag {
+    display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 20px;
+    margin-left: 8px; vertical-align: middle;
+    background: rgba(95,182,217,0.15); color: var(--changed); border: 1px solid rgba(95,182,217,0.35);
+  }
+  .bsb-banner.on .bsb-tag { background: rgba(255,206,84,0.16); color: var(--gold); border-color: rgba(255,206,84,0.45); }
+  .bsb-banner .bsb-sub { color: var(--muted); font-size: 12px; }
+  .bsb-scroll { overflow-x: auto; padding-bottom: 2px; }
+  .bsb-table { border-collapse: separate; border-spacing: 4px 4px; font-variant-numeric: tabular-nums; }
+  .bsb-table thead th {
+    background: #1d2736; color: #9fb0c8; font-size: 12px; font-weight: 600;
+    padding: 5px 10px; border-radius: 6px; text-align: center; white-space: nowrap;
+  }
+  .bsb-table thead th.bsb-corner { background: none; color: #f2f5fa; text-align: left; padding-left: 2px; font-size: 13px; }
+  .bsb-table td { text-align: center; min-width: 58px; padding: 6px 10px; border-radius: 6px; }
+  .bsb-table td:first-child {
+    text-align: left; background: none; color: var(--muted); font-size: 12px; white-space: nowrap; padding-left: 2px;
+  }
+  .bsb-table tr.now td:first-child { color: #f2f5fa; font-weight: 700; }
+  .bsb-table tr.now td { background: #212c3f; color: #fff; font-size: 16px; font-weight: 700; }
+  .bsb-table tr.now td:first-child { background: none; font-size: 12px; }
+  .bsb-table tr.now td.chg {
+    background: rgba(255,206,84,0.17); color: var(--gold);
+    box-shadow: inset 0 0 0 1px rgba(255,206,84,0.5);
+  }
+  .bsb-table tr.ref td { background: #141b27; color: #8796ab; font-size: 13px; }
+  .bsb-table tr.ref td:first-child { background: none; }
+  .bsb-delta { display: block; font-size: 10px; font-weight: 700; line-height: 1.1; margin-top: 1px; }
+  .bsb-delta.down { color: var(--added); }
+  .bsb-delta.up { color: var(--removed); }
+  @media (max-width: 520px) {
+    .bsb-img { width: 56px; height: 56px; }
+    .bsb-banner h2 { font-size: 14px; }
+  }
+  .bsb-pill {
+    font-size: 11px; padding: 2px 9px; border-radius: 20px;
+    background: var(--panel); border: 1px solid #263042; color: var(--muted);
+  }
+  .bsb-pill.on { color: var(--gold); border-color: rgba(255,206,84,0.45); }
+
+  .npc-card {
+    background: var(--tooltip);
+    border: 1px solid var(--tooltip-border);
+    border-radius: 3px;
+    padding: 10px 12px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .npc-card .icon-wrap {
+    flex: none;
+    width: 64px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .npc-card .icon-wrap img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .npc-card .icon-wrap .no-icon { font-size: 24px; color: #3a4a63; }
+  .npc-card .id { color: var(--muted); font-size: 11px; font-family: monospace; }
+  .npc-card .name { color: var(--gold); font-weight: 600; font-family: monospace; font-size: 12px; word-break: break-all; }
+  .npc-note {
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 14px;
+    padding: 10px 12px;
+    background: var(--panel);
+    border: 1px solid #263042;
+    border-radius: 4px;
+  }
+
+  /* quests */
+  .quest-card { background: var(--panel); border: 1px solid #263042; border-radius: 4px; padding: 12px 14px; content-visibility: auto; contain-intrinsic-size: auto 140px; }
+  .quest-card .q-title { font-weight: 700; font-size: 14px; word-break: break-word; }
+  .quest-card .q-id { color: var(--muted); font-size: 11px; font-family: monospace; margin: 2px 0 8px; }
+  .quest-card .q-sum { color: var(--muted); font-size: 12px; margin-bottom: 6px; }
+  .quest-card .q-desc { font-size: 13px; line-height: 1.5; margin-bottom: 8px; }
+  .quest-card .q-meta { color: var(--muted); font-size: 12px; margin-top: 4px; }
+  .quest-card .q-rewards { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12px; }
+  .q-chip { display: inline-flex; align-items: center; gap: 4px; background: #1b2635; border: 1px solid #263042; border-radius: 12px; padding: 2px 8px; color: inherit; text-decoration: none; }
+  .q-chip img { width: 24px; height: 24px; image-rendering: pixelated; }
+  a.q-link, a.i-link { cursor: pointer; }
+  .q-badge { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 8px; font-size: 10px; font-family: sans-serif; }
+  .q-badge.new { background: #17803a; color: #fff; }
+  .q-badge.changed { background: #1b6fd1; color: #fff; }
+  .ic-quests { margin-top: 10px; font-size: 12px; color: var(--muted); }
+  .ic-quests .q-chip { margin: 2px 4px 2px 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1><img src="icon-32.png" alt="" style="width:22px;height:22px;vertical-align:-4px;margin-right:6px;"> RO GGT Patch Radar</h1>
+  <span class="sub" id="header-sub">loading…</span>
+  <span class="bsb-pill" id="bsb-pill" style="display:none"></span>
+</header>
+
+<nav>
+  <button class="active" data-view="changes">This Week's Changes</button>
+  <button data-view="all">All Items</button>
+  <button data-view="npc">NPCs</button>
+  <button data-view="mob">Monsters</button>
+  <button data-view="quests">Quests</button>
+  <button data-view="grfdiff">File Changes</button>
+</nav>
+
+<main>
+  <div id="view-changes"></div>
+  <div id="view-all" style="display:none">
+    <div class="toolbar">
+      <input type="text" id="search" placeholder="Search by name or item ID…">
+      <input type="text" id="desc-search" placeholder="Search in item description…">
+      <span class="count-pill" id="all-count"></span>
+    </div>
+    <div class="grid" id="all-grid"></div>
+  </div>
+  <div id="view-npc" style="display:none">
+    <div class="npc-note">Only ID + internal codename + sprite picture are available for NPCs — no human-readable name or map location exists in any source this project reads.</div>
+    <div class="toolbar">
+      <input type="text" id="npc-search" placeholder="Search by codename or ID…">
+      <span class="count-pill" id="npc-count"></span>
+    </div>
+    <div class="grid npcs" id="npc-grid"></div>
+  </div>
+  <div id="view-mob" style="display:none">
+    <div class="npc-note">Only ID + internal codename + sprite picture are available for monsters. Includes mercenaries and homunculi.</div>
+    <div class="toolbar">
+      <input type="text" id="mob-search" placeholder="Search by codename or ID…">
+      <span class="count-pill" id="mob-count"></span>
+    </div>
+    <div class="grid npcs" id="mob-grid"></div>
+  </div>
+  <div id="view-quests" style="display:none">
+    <div class="toolbar">
+      <input type="text" id="quest-search" placeholder="Search by quest name, text or ID…">
+      <select id="quest-filter" style="display:none">
+        <option value="all">All quests</option>
+        <option value="new">New this week</option>
+        <option value="changed">Changed this week</option>
+      </select>
+      <span class="count-pill" id="quest-count"></span>
+    </div>
+    <div class="grid" id="quest-grid"></div>
+  </div>
+  <div id="view-grfdiff" style="display:none"></div>
+</main>
+
+<script>
+const state = { items: {}, diff: null, npcDiff: null, grfDiff: null, searchIndex: [], npcList: [], npcSearchIndex: [], quests: {}, questIndex: {}, questSearchIndex: [], questReady: false, questDiff: null, questNewSet: new Set(), questChangedSet: new Set(), descIndex: null, costumeViews: {} };
+// Rendering thousands of item-card DOM nodes (with images) in one shot is
+// what was making the page slow to load and heavy on CPU. Cap how many
+// cards go into the DOM per section; the rest are just a count.
+const MAX_RENDERED_PER_SECTION = 300;
+
+// RO description strings use ^RRGGBB ... ^000000 color codes. This parses
+// just those for a single line, no other formatting.
+function colorizeLine(line) {
+  // Client link markup, e.g. <NAVI>[Jeremy]<INFO>itemmall,19,71,0,100,0,0</INFO></NAVI>: the
+  // <INFO> payload is the click target (map/coords/url/id), not text — show only the label.
+  line = String(line)
+    .replace(/<INFO>[\s\S]*?<\/INFO>/gi, '')
+    .replace(/<\/?(?:NAVI|URL|ITEM|ITEMLINK)>/gi, '');
+  let html = '';
+  let color = null;
+  const parts = line.split(/\^([0-9A-Fa-f]{6})/);
+  parts.forEach((part, i) => {
+    if (i % 2 === 1) {
+      color = part === '000000' ? null : '#' + part;
+    } else if (part) {
+      html += color ? `<span style="color:${color}">${escapeHtml(part)}</span>` : escapeHtml(part);
+    }
+  });
+  return html;
+}
+
+// Some servers write an "upcoming nerf" notice straight into the item
+// description — a parenthesized line naming a future maintenance date and
+// saying the item's ability will be pulled — and expect the stat lines
+// above it to read as already-doomed (struck through). RO's client text
+// format has no native strikethrough code, so there's nothing structured
+// to key off; this is a best-effort guess from plain text, not a real
+// signal from the game data. It can misfire on items that legitimately
+// have "(...)" text or stat-looking lines unrelated to any notice.
+const REMOVAL_NOTICE_RE = /^\(.*(ถอดถอน|ถูกถอด|ปิดปรับปรุง|เซิร์ฟเวอร์|maintenance|removed|disabled).*\)$/i;
+const STAT_LINE_RE = /\b(ATK|MATK|DEF|MDEF|EXP|HP|SP|ASPD|Flee|Hit|Crit(?:ical)?|Perfect Dodge)\b[^\n]*[+\-]\s*\d/i;
+
+function colorize(descLines) {
+  if (!descLines) return '';
+  const raw = Array.isArray(descLines) ? descLines.join('\n') : String(descLines);
+  const lines = raw.split('\n');
+  const hasNotice = lines.some((l) => REMOVAL_NOTICE_RE.test(l.trim()));
+  return lines.map((line) => {
+    if (typeof line !== 'string') return '';
+    const trimmed = line.trim();
+    const inner = colorizeLine(line);
+    if (REMOVAL_NOTICE_RE.test(trimmed)) {
+      return `<div class="desc-notice">${inner}</div>`;
+    }
+    if (hasNotice && STAT_LINE_RE.test(trimmed)) {
+      return `<div class="desc-revoked">${inner}</div>`;
+    }
+    return `<div>${inner}</div>`;
+  }).join('');
+}
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function itemName(item) {
+  return item?.identifiedDisplayName || item?.unidentifiedDisplayName || '(unnamed)';
+}
+
+function iconSrc(item) {
+  const name = item?.identifiedResourceName || item?.unidentifiedResourceName;
+  if (name) return `icons/${encodeURIComponent(String(name).toLowerCase())}.png`;
+  // No in-game sprite at all — use the divine-pride.net fallback picture
+  // if auto_divine_pride.js's PASS 3 managed to find one for this item.
+  return item?.fallbackIconPath?.replace(/^\//, '') || null;
+}
+
+// Larger "collection art" illustration — only some items (mostly rares/
+// costumes) have one; iconHtml below just falls back to hiding it when
+// the image 404s, since a missing one is normal, not an error.
+function collectionArtSrc(item) {
+  const name = item?.identifiedResourceName || item?.unidentifiedResourceName;
+  return name ? `collection/${encodeURIComponent(String(name).toLowerCase())}.png` : null;
+}
+
+// Fallback for items whose description has no info block (cards, scrolls, shadow gear ...):
+// build the same label/value table from the structured `properties` instead of dumping raw
+// key : value text. Field names follow equipmentproperties.lub-style keys, matched
+// case-insensitively; first match per row wins, unknown scalar keys still get a row so
+// no data is silently lost.
+const KNOWN_PROP_FIELDS = [
+  { label: 'ประเภท', keys: ['type'], cap: true },
+  { label: 'Class', keys: ['itemclass', 'class'] },
+  { label: 'พลังป้องกัน', keys: ['defense', 'def'] },
+  { label: 'ตำแหน่ง', keys: ['location', 'loc'] },
+  { label: 'น้ำหนัก', keys: ['weight'] },
+  { label: 'เลเวลที่ต้องการ', keys: ['requiredlevel', 'reqlevel', 'reqlv', 'level'] },
+];
+
+function propsHtml(item) {
+  const props = item?.properties;
+  const rows = [];
+  const addRow = (k, v) => rows.push(`<tr><th>${escapeHtml(k)}</th><td>${escapeHtml(String(v))}</td></tr>`);
+  const consumed = new Set();
+  const rawLines = [];
+
+  if (props && typeof props === 'object') {
+    const lowerKeyMap = {};
+    for (const k of Object.keys(props)) lowerKeyMap[k.toLowerCase()] = k;
+    for (const { label, keys, cap } of KNOWN_PROP_FIELDS) {
+      const foundKey = keys.map((k) => lowerKeyMap[k]).find((k) => k !== undefined);
+      if (foundKey === undefined) continue;
+      const v = props[foundKey];
+      if (v === null || typeof v === 'object') continue;
+      addRow(label, cap ? String(v).replace(/^./, (c) => c.toUpperCase()) : v);
+      consumed.add(foundKey);
+    }
+  }
+  if (item?.slotCount > 0) addRow('Slots', item.slotCount);
+
+  if (props && typeof props === 'object') {
+    // Everything that isn't a known display field (internal flags like OnStartPretendEquip,
+    // long numeric arrays like Stat / Combiitem) is raw game data: keep it, but folded away.
+    for (const k of Object.keys(props)) {
+      if (consumed.has(k)) continue;
+      const v = props[k];
+      let shown;
+      if (Array.isArray(v)) {
+        shown = k.toLowerCase() === 'stat'
+          ? v.map((n, i) => (n ? `[${i}]=${n}` : null)).filter(Boolean).join(', ') || '(all 0)'
+          : v.join(', ');
+        shown = `${k} (${v.length}): ${shown}`;
+      } else {
+        shown = `${k}: ${(v !== null && typeof v === 'object') ? JSON.stringify(v) : v}`;
+      }
+      rawLines.push(shown);
+    }
+  }
+  const rawHtml = rawLines.length
+    ? `<details class="ic-raw"><summary>Raw data (${rawLines.length})</summary><div class="arr">${rawLines.map(escapeHtml).join('\n')}</div></details>`
+    : '';
+  if (!rows.length && !rawHtml) return '';
+  return `${rows.length ? `<table class="ic-props">${rows.join('')}</table>` : ''}${rawHtml}`;
+}
+
+// ---- Item card ---------------------------------------------------------------
+// Client descriptions end with a structured block, e.g.
+//   <flavor text> / "_" separator line / "ประเภท : X พลังป้องกัน : 10" / "น้ำหนัก : 50" ...
+// Pull those label : value pairs out into the left-hand table; everything above
+// the separator stays as the description. If the tail doesn't parse cleanly,
+// nothing is moved and the full text is shown as before.
+function stripColors(s) { return String(s).replace(/\^[0-9A-Fa-f]{6}/g, ''); }
+
+// A real property label is short plain text ("น้ำหนัก", "เลเวล Armor"); anything long or
+// with brackets/commas/plus signs is description text that happens to sit below the separator
+// (e.g. "[Grade B] ทุก ๆ การอัพเกรด 2 ขั้น MATK + 1% ... + 2") and must not become a table row.
+function validPropLabel(l) {
+  return l.length > 0 && l.length <= 24 && !/[\[\],+%]/.test(l) && l.split(/\s+/).length <= 3;
+}
+
+// Standalone "_" lines are just the client's divider glyph; show them as a blank line.
+function blankDividers(text) {
+  return String(text).split('\n').map((l) => (/^_+$/.test(stripColors(l).trim()) ? '' : l)).join('\n');
+}
+
+// Labels that are unmistakably item-info rows. Used when a description has no "_" divider
+// line (e.g. shadow equipment): the info block is then just the trailing lines of the text.
+const KNOWN_LABEL_RE = /^(ประเภท|ตำแหน่ง|พลังป้องกัน|พลังโจมตี|พลังโจมตีเวทย์|น้ำหนัก|เลเวล|ธาตุ|ชนิด|อาชีพ|ระยะ|ช่อง|ใส่ได้|Class|Type|Location|Weight|Defense|Attack|Level)/i;
+
+// Parse one line into [[label, value], ...] or null if it is not purely label/value pairs.
+function parsePairLine(line, requireKnown) {
+  const re = /(\S(?:[^:]*?\S)?)\s:\s([^:]+?)(?=\s+\S[^:]*?\s:\s|$)/g;
+  const found = [];
+  let m;
+  while ((m = re.exec(line))) found.push([m[1].trim(), m[2].trim()]);
+  let pairs = null;
+  if (found.length && found.every(([k, v]) => validPropLabel(k) && v)) {
+    pairs = found;
+  } else if (!found.length) {
+    // Some items drop the colon, e.g. "เลเวล Armor 2" — split off a trailing number as the value.
+    const m2 = /^(.*\S)\s+(-?\d+(?:\.\d+)?)$/.exec(line);
+    if (m2 && validPropLabel(m2[1].trim())) pairs = [[m2[1].trim(), m2[2]]];
+  }
+  if (!pairs) return null;
+  if (requireKnown && !pairs.every(([k]) => KNOWN_LABEL_RE.test(k))) return null;
+  return pairs;
+}
+
+function splitDescription(text) {
+  if (!text) return { body: '', pairs: [] };
+  const lines = String(text).split('\n');
+  const sepIdx = lines.findIndex((l) => /^_+$/.test(stripColors(l).trim()));
+
+  if (sepIdx === -1) {
+    // No divider: peel info rows off the END of the description, stopping at the first
+    // non-matching line, so effect text above is never touched.
+    const tailPairs = [];
+    let cut = lines.length;
+    for (let i = lines.length - 1; i >= 0; i--) {
+      const t = stripColors(lines[i]).trim();
+      if (!t) { if (tailPairs.length) cut = i; continue; }
+      const got = parsePairLine(t, true);
+      if (!got) break;
+      tailPairs.unshift(...got);
+      cut = i;
+    }
+    if (!tailPairs.length) return { body: text, pairs: [] };
+    const head = lines.slice(0, cut).join('\n').replace(/\s+$/, '');
+    return { body: blankDividers(head), pairs: tailPairs };
+  }
+
+  const tail = lines.slice(sepIdx + 1).map((l) => stripColors(l).trim()).filter(Boolean);
+  const pairs = [];
+  const leftover = [];
+  for (const line of tail) {
+    const got = parsePairLine(line, false);
+    if (got) pairs.push(...got); else leftover.push(line); // anything else stays visible in the description
+  }
+  if (!pairs.length) return { body: blankDividers(text), pairs: [] };
+  const head = lines.slice(0, sepIdx).join('\n').replace(/\s+$/, '');
+  return { body: blankDividers(leftover.length ? `${head}\n${leftover.join('\n')}` : head), pairs };
+}
+
+// moveInfo comes from itemmoveinfov5.txt: one char per column, "0" = allowed, "1" = forbidden.
+// Column order: drop, trade, storage, cart, npc-sell (then mail, auction, guild storage — not shown).
+const MOVE_COLS = [['Drop', 0], ['Trade', 1], ['Storage', 2], ['Cart', 3], ['Sell at NPC', 4]];
+
+function permsHtml(item) {
+  const f = item?.moveInfo;
+  if (typeof f !== 'string' || f.length < MOVE_COLS.length) return '';
+  const cells = MOVE_COLS.map(([label, i]) => {
+    const ok = f[i] === '0';
+    return `<div class="perm ${ok ? 'ok' : 'no'}"><div class="perm-h">${label}</div><div class="perm-v">${ok ? '✓' : '✗'}</div></div>`;
+  }).join('');
+  return `<div class="perms" style="--perm-cols:${MOVE_COLS.length}">${cells}</div>`;
+}
+
+function itemCard(id, item, badge, extraHtml = '') {
+  const nativeDesc = item?.identifiedDescriptionName || item?.unidentifiedDescriptionName;
+  let descText;
+  let descNote = '';
+  if (nativeDesc) {
+    descText = nativeDesc;
+  } else if (item?.identifiedDescriptionNameTh) {
+    // No native description in this GRF's legacy tables, but divine-pride.net
+    // has a confirmed Thai translation for it.
+    descText = item.identifiedDescriptionNameTh;
+  } else if (item?.identifiedDescriptionNameFallback) {
+    // divine-pride.net has this item, but no Thai translation exists yet —
+    // showing whatever language is available rather than nothing, clearly labeled.
+    descText = item.identifiedDescriptionNameFallback;
+    descNote = '<div class="auto-parsed-label">====== not yet translated to Thai — showing divine-pride.net text ======</div>';
+  } else {
+    descText = '';
+  }
+  const { body, pairs } = splitDescription(descText);
+  const badgeHtml = badge ? `<span class="badge ${badge}">${badge}</span>` : '';
+
+  const iconUrl = iconSrc(item);
+  const artUrl = collectionArtSrc(item);
+  // Prefer the borderless collection-art illustration; fall back to the
+  // small pixel icon (and finally a placeholder) if art doesn't exist / 404s.
+  const primaryUrl = artUrl || iconUrl;
+  const fallbackUrl = artUrl ? iconUrl : null;
+  let imgHtml;
+  if (primaryUrl) {
+    const onErrorJs = fallbackUrl
+      ? `this.onerror=function(){this.parentElement.innerHTML='<span class=&quot;no-icon&quot;>?</span>'};this.src='${fallbackUrl}'`
+      : `this.parentElement.innerHTML='<span class=&quot;no-icon&quot;>?</span>'`;
+    imgHtml = `<img src="${primaryUrl}" alt="" loading="lazy" decoding="async" onerror="${onErrorJs}">`;
+  } else {
+    imgHtml = '<span class="no-icon">?</span>';
+  }
+
+  // the usual picture stays the default; the turntable is opened on demand
+  if (state.costumeViews[id]) {
+    imgHtml = `<div class="ic-still">${imgHtml}</div>
+      <div class="ic-spin" hidden>${turntableHtml(id)}</div>
+      <button type="button" class="ic-view-btn">ดูบนตัวละคร</button>`;
+  }
+
+  let name = itemName(item);
+  if (item?.slotCount > 0 && !/\[\d+\]\s*$/.test(name)) name += ` [${item.slotCount}]`;
+
+  const propsTable = pairs.length
+    ? `<table class="ic-props">${pairs.map(([k, v]) => `<tr><th>${escapeHtml(k)}</th><td>${escapeHtml(v)}</td></tr>`).join('')}</table>`
+    : propsHtml(item); // nothing parsed from the description — fall back to the structured props
+
+  return `<div class="item-card rich">
+    <div class="ic-left">
+      <div class="ic-art">${imgHtml}</div>
+      <div class="ic-name">${escapeHtml(name)}</div>
+      <div class="ic-id">#${id}${badgeHtml}</div>
+      ${propsTable}
+    </div>
+    <div class="ic-right">
+      <div class="ic-head">คุณสมบัติและความสามารถ</div>
+      <div class="ic-desc">${colorize(body)}${descNote}</div>
+      ${extraHtml}
+      ${relatedQuestsHtml(id)}
+      ${permsHtml(item)}
+    </div>
+  </div>`;
+}
+
+// ---- Costume turntable -------------------------------------------------------
+// Sheet columns are the game's 8 facing directions (45° apart), rows are male / female.
+function turntableHtml(id) {
+  const url = `costume-views/${id}.png`;
+  return `<div class="ic-turn" data-dir="0" data-row="0" style="background-image:url('${url}');background-position:0% 0%" title="ลากเพื่อหมุน"></div>
+    <button type="button" class="ic-turn-btn" data-step="-1" aria-label="หมุนซ้าย">◀</button>
+    <button type="button" class="ic-turn-btn" data-step="1" aria-label="หมุนขวา">▶</button>
+    <button type="button" class="ic-turn-btn" data-sex aria-label="สลับเพศ">♂</button>`;
+}
+
+function setTurn(el, dir, row) {
+  el.dataset.dir = (dir + 8) % 8;
+  el.dataset.row = row;
+  el.style.backgroundPosition = `${(el.dataset.dir / 7) * 100}% ${row * 100}%`;
+}
+
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('.ic-turn-btn');
+  if (!btn) return;
+  const el = btn.parentElement.querySelector('.ic-turn');
+  const row = Number(el.dataset.row);
+  if (btn.dataset.step) {
+    setTurn(el, Number(el.dataset.dir) + Number(btn.dataset.step), row);
+  } else {
+    setTurn(el, Number(el.dataset.dir), 1 - row);
+    btn.textContent = row ? '♂' : '♀';
+  }
+});
+
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('.ic-view-btn');
+  if (!btn) return;
+  const still = btn.parentElement.querySelector('.ic-still');
+  const spin = btn.parentElement.querySelector('.ic-spin');
+  const showSpin = spin.hidden;
+  spin.hidden = !showSpin;
+  still.hidden = showSpin;
+  btn.textContent = showSpin ? 'ดูรูปไอเทม' : 'ดูบนตัวละคร';
+});
+
+document.addEventListener('pointerdown', (e) => {
+  const el = e.target.closest('.ic-turn');
+  if (!el) return;
+  e.preventDefault();
+  const startX = e.clientX;
+  const startDir = Number(el.dataset.dir);
+  const move = (m) => setTurn(el, startDir + (Math.round((m.clientX - startX) / 24) % 8), Number(el.dataset.row));
+  const up = () => {
+    window.removeEventListener('pointermove', move);
+    window.removeEventListener('pointerup', up);
+    window.removeEventListener('pointercancel', up);
+  };
+  window.addEventListener('pointermove', move);
+  window.addEventListener('pointerup', up);
+  window.addEventListener('pointercancel', up);
+});
+
+function normalizeSearchText(s) {
+  return String(s).toLowerCase().replace(/[_\s]+/g, ' ').trim();
+}
+
+// Computed once per snapshot load instead of re-normalizing every item's
+// name on every keystroke — that per-keystroke work was a big chunk of the
+// CPU cost with a large item DB.
+function buildSearchIndex() {
+  state.searchIndex = Object.keys(state.items).map(id => ({
+    id,
+    nameNorm: normalizeSearchText(itemName(state.items[id])),
+  }));
+}
+
+// Description-text index, built the first time the description box is used (not at load —
+// most visits never touch it). Covers every description field the item card can show,
+// with game markup (^RRGGBB colors, <TAG>…) stripped so keywords match the visible text.
+function buildDescIndex() {
+  const m = new Map();
+  for (const id of Object.keys(state.items)) {
+    const it = state.items[id];
+    const raw = [it.identifiedDescriptionName, it.unidentifiedDescriptionName,
+      it.identifiedDescriptionNameTh, it.identifiedDescriptionNameFallback]
+      .filter((x) => typeof x === 'string' && x).join(' ');
+    m.set(id, normalizeSearchText(raw.replace(/<INFO>[\s\S]*?<\/INFO>/gi, '').replace(/<[^>]+>/g, '').replace(/\^[0-9A-Fa-f]{6}/g, '')));
+  }
+  state.descIndex = m;
+}
+
+function renderAll(filter) {
+  const grid = document.getElementById('all-grid');
+  const normFilter = normalizeSearchText(filter);
+  const descFilter = normalizeSearchText(document.getElementById('desc-search').value);
+  let entries = !filter
+    ? state.searchIndex
+    : state.searchIndex.filter(e => e.id.includes(filter) || e.nameNorm.includes(normFilter));
+  if (descFilter) {
+    if (!state.descIndex) buildDescIndex();
+    // every space-separated keyword must appear somewhere in the description
+    const terms = descFilter.split(' ').filter(Boolean);
+    entries = entries.filter((e) => {
+      const text = state.descIndex.get(e.id) || '';
+      return terms.every((t) => text.includes(t));
+    });
+  }
+  document.getElementById('all-count').textContent = `${entries.length} / ${state.searchIndex.length} items`;
+  if (entries.length === 0) {
+    grid.innerHTML = '<div class="empty">No items match.</div>';
+    return;
+  }
+  grid.innerHTML = entries.slice(0, MAX_RENDERED_PER_SECTION).map(e => itemCard(e.id, state.items[e.id])).join('');
+  if (entries.length > MAX_RENDERED_PER_SECTION) {
+    grid.insertAdjacentHTML('beforeend', `<div class="empty">…and ${entries.length - MAX_RENDERED_PER_SECTION} more. Narrow your search.</div>`);
+  }
+}
+
+function npcCard(npc) {
+  const iconUrl = `npc-icons/${npc.id}.png`;
+  const imgHtml = `<img src="${iconUrl}" alt="" loading="lazy" decoding="async" onerror="this.parentElement.innerHTML='<span class=&quot;no-icon&quot;>?</span>'">`;
+  return `<div class="npc-card">
+    <div class="icon-wrap">${imgHtml}</div>
+    <div class="body">
+      <div class="id">#${npc.id}</div>
+      <div class="name">${escapeHtml(npc.codeName || '(no codename)')}</div>
+    </div>
+  </div>`;
+}
+
+function buildNpcSearchIndex() {
+  state.npcSearchIndex = state.npcList.map(npc => ({
+    ...npc,
+    codeNameNorm: normalizeSearchText(npc.codeName || ''),
+  }));
+}
+
+// npcidentity.lub lists NPCs and monsters together; the game's ID ranges tell them apart:
+// 1001-9999 (monsters, mercenaries, homunculi) and 20000+ are monsters, the rest are NPCs.
+function isMonster(npc) {
+  const id = Number(npc.id);
+  return (id > 1000 && id < 10000) || id >= 20000;
+}
+
+const CREATURE_TABS = {
+  npc: { label: 'NPCs', match: (n) => !isMonster(n) },
+  mob: { label: 'monsters', match: isMonster },
+};
+
+function renderNpc(view, filter) {
+  const { label, match } = CREATURE_TABS[view];
+  const grid = document.getElementById(`${view}-grid`);
+  const normFilter = normalizeSearchText(filter);
+  const all = state.npcSearchIndex.filter(match);
+  const entries = !filter
+    ? all
+    : all.filter(e => String(e.id).includes(filter) || e.codeNameNorm.includes(normFilter));
+  document.getElementById(`${view}-count`).textContent = `${entries.length} / ${all.length} ${label}`;
+  if (entries.length === 0) {
+    grid.innerHTML = `<div class="empty">No ${label} match.</div>`;
+    return;
+  }
+  grid.innerHTML = entries.slice(0, MAX_RENDERED_PER_SECTION).map(npcCard).join('');
+  if (entries.length > MAX_RENDERED_PER_SECTION) {
+    grid.insertAdjacentHTML('beforeend', `<div class="empty">…and ${entries.length - MAX_RENDERED_PER_SECTION} more. Narrow your search.</div>`);
+  }
+}
+
+// ---- Quests (from /api/quests/latest -> snapshots/quests/*.json) ----
+// Game text colors (^RRGGBB, e.g. the dark-blue NPC links) are chosen for light backgrounds;
+// brighten the dark ones so they stay readable on this page's dark quest cards.
+function lightenDarkColors(html) {
+  return html.replace(/color:#([0-9a-fA-F]{6})/g, (m, hex) => {
+    const [r, g, b] = [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16));
+    const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    if (lum >= 0.45) return m;
+    const mix = c => Math.round(c + (255 - c) * 0.62).toString(16).padStart(2, '0');
+    return `color:#${mix(r)}${mix(g)}${mix(b)}`;
+  });
+}
+
+function questLabel(q) { return (q && q.title && q.title.trim()) || '(untitled)'; }
+
+function relatedQuestsHtml(itemId) {
+  const ids = state.questIndex[itemId];
+  if (!ids || !ids.length) return '';
+  const shown = ids.slice(0, 6).map(qid => {
+    const q = state.quests[qid];
+    return `<a class="q-chip q-link" data-q="${qid}" title="Quest #${qid}">${escapeHtml(questLabel(q))}</a>`;
+  }).join('');
+  const more = ids.length > 6 ? ` <span>+${ids.length - 6} more</span>` : '';
+  return `<div class="ic-quests">Quests: ${shown}${more}</div>`;
+}
+
+function questItemChip(r) {
+  const item = state.items[r.itemId];
+  const src = iconSrc(item);
+  const img = src ? `<img src="${src}" alt="" loading="lazy" onerror="this.style.display='none'">` : '';
+  const name = item ? itemName(item) : `Item #${r.itemId}`;
+  return `<a class="q-chip i-link" data-i="${r.itemId}" title="Item #${r.itemId}">${img}${escapeHtml(name)}${r.count > 1 ? ` ×${r.count}` : ''}</a>`;
+}
+
+function questBadge(id) {
+  const d = state.questDiff;
+  if (!d) return '';
+  if (state.questNewSet.has(String(id))) return '<span class="q-badge new">new</span>';
+  if (state.questChangedSet.has(String(id))) return '<span class="q-badge changed">changed</span>';
+  return '';
+}
+
+function questCard(id, q) {
+  const desc = (q.description || []).filter(Boolean);
+  const npc = q.npc
+    ? `<div class="q-meta">NPC: ${escapeHtml(q.npc.map || '?')}${q.npc.x != null ? ` (${q.npc.x}, ${q.npc.y})` : ''}</div>`
+    : '';
+  const rw = q.rewards;
+  let rewardsHtml = '';
+  if (rw) {
+    const parts = [];
+    if (rw.exp) parts.push(`<span class="q-chip">EXP ${Number(rw.exp).toLocaleString()}</span>`);
+    if (rw.jobExp) parts.push(`<span class="q-chip">Job EXP ${Number(rw.jobExp).toLocaleString()}</span>`);
+    (rw.items || []).forEach(r => parts.push(questItemChip(r)));
+    if (parts.length) rewardsHtml = `<div class="q-rewards">${parts.join('')}</div>`;
+  }
+  // items only linked from the description text (not rewards)
+  const rewardIds = new Set((rw?.items || []).map(r => r.itemId));
+  const linked = (q.items || []).filter(i => !rewardIds.has(i));
+  const linkedHtml = linked.length
+    ? `<div class="q-meta">Related items: ${linked.slice(0, 8).map(i => questItemChip({ itemId: i, count: 1 })).join(' ')}${linked.length > 8 ? ` +${linked.length - 8} more` : ''}</div>`
+    : '';
+  return `<div class="quest-card">
+    <div class="q-title">${escapeHtml(questLabel(q))}</div>
+    <div class="q-id">#${id}${q.coolTime ? ' · repeatable (cooldown)' : ''}${questBadge(id)}</div>
+    ${q.summary && q.summary.trim() ? `<div class="q-sum">${escapeHtml(q.summary)}</div>` : ''}
+    ${desc.length ? `<div class="q-desc">${lightenDarkColors(colorize(desc))}</div>` : ''}
+    ${npc}${rewardsHtml}${linkedHtml}
+  </div>`;
+}
+
+function buildQuestSearchIndex() {
+  state.questSearchIndex = Object.keys(state.quests).map(id => {
+    const q = state.quests[id];
+    const text = [q.title, q.summary, ...(q.description || [])].join(' ')
+      .replace(/<INFO>[\s\S]*?<\/INFO>/gi, '').replace(/<[^>]+>/g, '').replace(/\^[0-9A-Fa-f]{6}/g, '');
+    return { id, titleNorm: normalizeSearchText(q.title || ''), textNorm: normalizeSearchText(text) };
+  });
+}
+
+function renderQuests(filter) {
+  const grid = document.getElementById('quest-grid');
+  const normFilter = normalizeSearchText(filter);
+  const mode = document.getElementById('quest-filter').value;
+  let base = state.questSearchIndex;
+  if (mode === 'new') base = base.filter(e => state.questNewSet.has(e.id));
+  else if (mode === 'changed') base = base.filter(e => state.questChangedSet.has(e.id));
+  const entries = !filter
+    ? base
+    : base.filter(e => e.id === filter || e.titleNorm.includes(normFilter) || e.textNorm.includes(normFilter));
+  document.getElementById('quest-count').textContent = `${entries.length} / ${state.questSearchIndex.length} quests`;
+  if (entries.length === 0) {
+    grid.innerHTML = '<div class="empty">No quests match.</div>';
+    return;
+  }
+  grid.innerHTML = entries.slice(0, MAX_RENDERED_PER_SECTION).map(e => questCard(e.id, state.quests[e.id])).join('');
+  if (entries.length > MAX_RENDERED_PER_SECTION) {
+    grid.insertAdjacentHTML('beforeend', `<div class="empty">…and ${entries.length - MAX_RENDERED_PER_SECTION} more. Narrow your search.</div>`);
+  }
+}
+
+function fieldDiffHtml(fields) {
+  return Object.entries(fields).map(([k, v]) => `
+    <div class="field-diff">
+      <span class="field-name">${escapeHtml(k)}:</span>
+      <span class="from">${escapeHtml(JSON.stringify(v.from))}</span> →
+      <span class="to">${escapeHtml(JSON.stringify(v.to))}</span>
+    </div>
+  `).join('');
+}
+
+// ---- Blacksmith Blessing (BSB) event watch ----------------------------------
+// The per-level upgrade counts in #6635's description change with in-game
+// events. #106071 (Blacksmith Blessing Combination) carries the normal-rate
+// numbers in the same client file, so "event active" = #6635 differs from it.
+// That rule is inferred from the data seen so far, not a flag in the game files.
+const BSB_ID = '6635';
+const BSB_REF_ID = '106071';
+
+function bsbCounts(text) {
+  if (!text) return null;
+  const rows = [];
+  for (const m of String(text).matchAll(/(\d+)\s*->\s*(\d+)\s*:\s*(\d+)\s*ea/g)) {
+    rows.push({ from: +m[1], to: +m[2], n: +m[3] });
+  }
+  return rows.length ? rows : null;
+}
+
+function bsbText(item) {
+  return item?.identifiedDescriptionName || item?.identifiedDescriptionNameTh
+    || item?.identifiedDescriptionNameFallback || '';
+}
+
+function bsbStatus() {
+  const cur = bsbCounts(bsbText(state.items[BSB_ID]));
+  if (!cur) return null;
+  const ref = bsbCounts(bsbText(state.items[BSB_REF_ID]));
+  const d = state.diff && state.diff.changed && state.diff.changed[BSB_ID];
+  let prev = null;
+  if (d) {
+    for (const f of [d.identifiedDescriptionName, d.identifiedDescriptionNameTh]) {
+      prev = prev || (f ? bsbCounts(f.from) : null);
+    }
+  }
+  const key = (r) => r.map((x) => x.n).join(',');
+  return {
+    cur, ref, prev,
+    eventOn: ref ? key(cur) !== key(ref) : null,
+    changed: !!prev && key(prev) !== key(cur),
+  };
+}
+
+// Picture of the BSB item: big collection art if the client has it, else the small
+// inventory sprite; hidden entirely when neither exists.
+function bsbImgHtml() {
+  const item = state.items[BSB_ID];
+  const art = collectionArtSrc(item);
+  const icon = iconSrc(item);
+  const primary = art || icon;
+  if (!primary) return '';
+  const hide = "this.closest('.bsb-img').style.display='none'";
+  const onerr = (art && icon) ? `this.onerror=function(){${hide}};this.src='${icon}'` : hide;
+  return `<div class="bsb-img"><img src="${primary}" alt="" decoding="async" onerror="${onerr}"></div>`;
+}
+
+function bsbBannerHtml() {
+  const s = bsbStatus();
+  if (!s) return '';
+  const tag = s.eventOn === null ? 'rate status unknown' : (s.eventOn ? 'event rates active' : 'normal rates');
+  const headline = s.changed
+    ? 'Blacksmith Blessing upgrade counts changed'
+    : (s.prev || state.diff ? 'Blacksmith Blessing upgrade counts unchanged' : 'Blacksmith Blessing upgrade counts');
+  const against = state.diff && state.diff.comparedAgainst
+    ? ` since snapshot ${escapeHtml(state.diff.comparedAgainst)}` : '';
+  const at = (rows, lv) => (rows || []).find((r) => r.from === lv.from && r.to === lv.to);
+
+  // Highlight cells against the previous snapshot when the counts changed; otherwise,
+  // while an event is on, against the normal rates, so the discount is still visible.
+  const base = s.changed ? s.prev : (s.eventOn ? s.ref : null);
+  const head = s.cur.map((r) => `<th>${r.from}→${r.to}</th>`).join('');
+  const nowRow = s.cur.map((r) => {
+    const b = base ? at(base, r) : null;
+    const diff = !!base && (!b || b.n !== r.n);
+    let delta = '';
+    if (diff && b) {
+      const d = r.n - b.n;
+      delta = `<span class="bsb-delta ${d < 0 ? 'down' : 'up'}">${d < 0 ? '▼' : '▲'} ${Math.abs(d)}</span>`;
+    }
+    return `<td${diff ? ' class="chg"' : ''}>${r.n}${delta}</td>`;
+  }).join('');
+  const refRow = s.ref
+    ? `<tr class="ref"><td>Normal (#${BSB_REF_ID})</td>${s.cur.map((r) => { const q = at(s.ref, r); return `<td>${q ? q.n : '–'}</td>`; }).join('')}</tr>`
+    : '';
+  return `<div class="bsb-banner${s.eventOn ? ' on' : ''}">
+    <div class="bsb-top">
+      ${bsbImgHtml()}
+      <div>
+        <h2>${headline}<span class="bsb-tag">${tag}</span></h2>
+        <div class="bsb-sub">#${BSB_ID} · number of Blacksmith Blessings needed per upgrade level${against}</div>
+      </div>
+    </div>
+    <div class="bsb-scroll"><table class="bsb-table">
+      <thead><tr><th class="bsb-corner">การอัพเกรด</th>${head}</tr></thead>
+      <tbody><tr class="now"><td>Now</td>${nowRow}</tr>${refRow}</tbody>
+    </table></div>
+  </div>`;
+}
+
+function renderBsbPill() {
+  const pill = document.getElementById('bsb-pill');
+  const s = bsbStatus();
+  if (!s) { pill.style.display = 'none'; return; }
+  pill.style.display = '';
+  pill.className = 'bsb-pill' + (s.eventOn ? ' on' : '');
+  pill.textContent = 'BSB: ' + (s.eventOn === null ? 'status unknown' : (s.eventOn ? 'event rates' : 'normal rates'))
+    + (s.changed ? ' · changed' : '');
+}
+
+// The banner goes above everything in "This Week's Changes", including the
+// empty / "no comparison yet" states, so it wraps the original renderer.
+function renderChanges() {
+  renderChangesInner();
+  const el = document.getElementById('view-changes');
+  el.insertAdjacentHTML('afterbegin', bsbBannerHtml());
+}
+
+function renderChangesInner() {
+  const el = document.getElementById('view-changes');
+  const hasItemDiff = !!state.diff;
+  const hasNpcDiff = !!state.npcDiff;
+  const hasQuestDiff = !!state.questDiff;
+  if (!hasItemDiff && !hasNpcDiff && !hasQuestDiff) {
+    el.innerHTML = '<div class="empty">No comparison yet — run extract.js at least twice (e.g. this week and last week) to see a diff here.</div>';
+    return;
+  }
+  const { added, changed, removed, comparedAgainst, generatedAt } = state.diff || {};
+  const addedIds = Object.keys(added || {});
+  const changedIds = Object.keys(changed || {});
+  const removedIds = Object.keys(removed || {});
+  const npcAdded = Object.entries((state.npcDiff && state.npcDiff.added) || {}).map(([id, codeName]) => ({ id, codeName }));
+  const npcRemoved = Object.entries((state.npcDiff && state.npcDiff.removed) || {}).map(([id, codeName]) => ({ id, codeName }));
+
+  let html = hasItemDiff
+    ? `<div class="meta-line">Comparing against snapshot ${escapeHtml(comparedAgainst || '?')} · generated ${new Date(generatedAt).toLocaleString()}</div>`
+    : '';
+
+  const qd = state.questDiff || {};
+  const questAdded = (qd.addedIds || []).map(String).filter(id => state.quests[id]);
+  const questChanged = (qd.changedIds || []).map(String).filter(id => state.quests[id]);
+  const questRemoved = (qd.removedIds || []).map(String);
+
+  const nothingChanged = addedIds.length === 0 && changedIds.length === 0 && removedIds.length === 0
+    && npcAdded.length === 0 && npcRemoved.length === 0
+    && questAdded.length === 0 && questChanged.length === 0 && questRemoved.length === 0;
+  if (nothingChanged) {
+    html += '<div class="empty">No item, NPC or quest changes since the last check.</div>';
+    el.innerHTML = html;
+    return;
+  }
+
+  if (addedIds.length) {
+    const shown = addedIds.slice(0, MAX_RENDERED_PER_SECTION);
+    html += `<div class="diff-section added"><h2>New items (${addedIds.length})</h2><div class="grid">`;
+    html += shown.map(id => itemCard(id, added[id], 'added')).join('');
+    html += '</div>';
+    if (addedIds.length > shown.length) html += `<div class="empty">…and ${addedIds.length - shown.length} more new items not shown.</div>`;
+    html += '</div>';
+  }
+  if (changedIds.length) {
+    const shown = changedIds.slice(0, MAX_RENDERED_PER_SECTION);
+    html += `<div class="diff-section changed"><h2>Changed items (${changedIds.length})</h2><div class="grid">`;
+    html += shown.map(id => {
+      const diffBlock = `<div class="field-diff-block">${fieldDiffHtml(changed[id])}</div>`;
+      return itemCard(id, state.items[id], 'changed', diffBlock);
+    }).join('');
+    html += '</div>';
+    if (changedIds.length > shown.length) html += `<div class="empty">…and ${changedIds.length - shown.length} more changed items not shown.</div>`;
+    html += '</div>';
+  }
+  if (removedIds.length) {
+    const shown = removedIds.slice(0, MAX_RENDERED_PER_SECTION);
+    html += `<div class="diff-section removed"><h2>Removed items (${removedIds.length})</h2><div class="grid">`;
+    html += shown.map(id => itemCard(id, removed[id], 'removed')).join('');
+    html += '</div>';
+    if (removedIds.length > shown.length) html += `<div class="empty">…and ${removedIds.length - shown.length} more removed items not shown.</div>`;
+    html += '</div>';
+  }
+
+  // NPC/monster codename->ID additions/removals (see npcidentity.lub) —
+  // no field-level "changed" is meaningful here (see diffNpcIdentity), just
+  // added/removed IDs.
+  for (const [kind, list, verb] of [['added', npcAdded, 'New'], ['removed', npcRemoved, 'Removed']]) {
+    for (const { label, match } of Object.values(CREATURE_TABS)) {
+      const found = list.filter(match);
+      if (!found.length) continue;
+      const shown = found.slice(0, MAX_RENDERED_PER_SECTION);
+      html += `<div class="diff-section ${kind}"><h2>${verb} ${label} (${found.length})</h2><div class="grid npcs">`;
+      html += shown.map(npcCard).join('');
+      html += '</div>';
+      if (found.length > shown.length) html += `<div class="empty">…and ${found.length - shown.length} more not shown.</div>`;
+      html += '</div>';
+    }
+  }
+
+  // Quests (from snapshots/quests diff) — same layout as the Quests tab cards.
+  if (questAdded.length) {
+    const shown = questAdded.slice(0, MAX_RENDERED_PER_SECTION);
+    html += `<div class="diff-section added"><h2>New quests (${questAdded.length})</h2><div class="grid">`;
+    html += shown.map(id => questCard(id, state.quests[id])).join('');
+    html += '</div>';
+    if (questAdded.length > shown.length) html += `<div class="empty">…and ${questAdded.length - shown.length} more new quests not shown.</div>`;
+    html += '</div>';
+  }
+  if (questChanged.length) {
+    const shown = questChanged.slice(0, MAX_RENDERED_PER_SECTION);
+    html += `<div class="diff-section changed"><h2>Changed quests (${questChanged.length})</h2><div class="grid">`;
+    html += shown.map(id => questCard(id, state.quests[id])).join('');
+    html += '</div>';
+    if (questChanged.length > shown.length) html += `<div class="empty">…and ${questChanged.length - shown.length} more changed quests not shown.</div>`;
+    html += '</div>';
+  }
+  if (questRemoved.length) {
+    html += `<div class="diff-section removed"><h2>Removed quests (${questRemoved.length})</h2><div class="empty">IDs: ${questRemoved.slice(0, 40).join(', ')}${questRemoved.length > 40 ? ', …' : ''}</div></div>`;
+  }
+
+  el.innerHTML = html;
+}
+
+function grfFileRow(filename, extra) {
+  return `<div class="field-diff"><span class="field-name">${filename}</span>${extra || ''}</div>`;
+}
+
+// c.summary comes from /api/grf-diff/summary (server.js) — plain-English
+// (well, Thai) description of what actually changed in this file, sourced
+// from the real item-level diff where possible (equipmentproperties.lub,
+// idnum2item* tables) instead of just the byte-size delta grf_diff.js sees.
+function grfChangedRow(c) {
+  const sizeLine = `<span class="from">${c.oldSize}B</span> → <span class="to">${c.newSize}B</span>`;
+  const summaryLine = c.summary
+    ? `<div class="field-diff-block">${escapeHtml(c.summary)}</div>`
+    : '';
+  return `<div class="field-diff"><span class="field-name">${c.filename}</span> ${sizeLine}</div>${summaryLine}`;
+}
+
+function renderGrfDiff() {
+  const el = document.getElementById('view-grfdiff');
+  const d = state.grfDiff;
+  if (!d) {
+    el.innerHTML = '<div class="empty">No file-level diff yet — run grf_manifest.js then grf_diff.js on the server.</div>';
+    return;
+  }
+
+  let html = `<div class="meta-line">Baseline: ${d.baselineBuiltAt} &nbsp;→&nbsp; Current: ${d.currentBuiltAt}</div>`;
+
+  if (!d.added.length && !d.removed.length && !d.changed.length) {
+    html += '<div class="empty">No differences — GRF is identical to baseline.</div>';
+    el.innerHTML = html;
+    return;
+  }
+
+  if (d.changed.length) {
+    html += `<div class="diff-section changed"><h2>Changed files (${d.changed.length})</h2>`;
+    html += d.changed.slice(0, 300).map(grfChangedRow).join('');
+    if (d.changed.length > 300) html += `<div class="empty">…and ${d.changed.length - 300} more not shown.</div>`;
+    html += '</div>';
+  }
+  if (d.added.length) {
+    html += `<div class="diff-section added"><h2>Added files (${d.added.length})</h2>`;
+    html += d.added.slice(0, 300).map((f) => grfFileRow(f)).join('');
+    if (d.added.length > 300) html += `<div class="empty">…and ${d.added.length - 300} more not shown.</div>`;
+    html += '</div>';
+  }
+  if (d.removed.length) {
+    html += `<div class="diff-section removed"><h2>Removed files (${d.removed.length})</h2>`;
+    html += d.removed.slice(0, 300).map((f) => grfFileRow(f)).join('');
+    if (d.removed.length > 300) html += `<div class="empty">…and ${d.removed.length - 300} more not shown.</div>`;
+    html += '</div>';
+  }
+
+  el.innerHTML = html;
+}
+
+// Only the "This Week's Changes" tab is visible on open, so only it is rendered up front.
+// The other tabs (and the big NPC list / GRF diff downloads) are built the first time
+// they are opened, or in the background — they no longer delay the first paint.
+const tabRendered = {};
+let activeView = 'changes';
+
+function ensureTab(view) {
+  if (tabRendered[view]) return;
+  if (view === 'all') {
+    buildSearchIndex();
+    renderAll('');
+  } else if (view === 'npc' || view === 'mob') {
+    if (!state.npcReady) { document.getElementById(`${view}-grid`).innerHTML = '<div class="empty">Loading…</div>'; return; }
+    buildNpcSearchIndex();
+    renderNpc(view, '');
+  } else if (view === 'quests') {
+    if (!state.questReady) { document.getElementById('quest-grid').innerHTML = '<div class="empty">Loading…</div>'; return; }
+    buildQuestSearchIndex();
+    renderQuests('');
+  } else if (view === 'grfdiff') {
+    if (!state.grfReady) { document.getElementById('view-grfdiff').innerHTML = '<div class="empty">Loading…</div>'; return; }
+    renderGrfDiff();
+  } else {
+    return;
+  }
+  tabRendered[view] = true;
+}
+
+// GET json; null when the server answers non-2xx, throws only on network failure.
+function getJson(url) {
+  return fetch(url).then((r) => (r.ok ? r.json() : null));
+}
+
+async function load() {
+  try {
+    // Start every download at once…
+    const itemsP = getJson('api/snapshot/latest.json');
+    const diffP = getJson('api/diff/latest.json');
+    const npcDiffP = getJson('api/npc/diff/latest.json');
+    const viewsP = getJson('costume-views/index.json').catch(() => null);
+    const npcP = getJson('api/npc/latest.json').catch(() => null);          // big, not needed for first paint
+    const grfP = getJson('api/grf-diff/summary.json').catch(() => null);    // hidden tab
+    const questP = getJson('api/quests/latest.json').catch(() => null);     // quests tab + item->quest links
+    const questDiffP = getJson('api/quests/diff/latest.json').catch(() => null);
+
+    // …but render as soon as what the first tab needs has arrived.
+    const [items, diff, npcDiff, views] = await Promise.all([itemsP, diffP, npcDiffP, viewsP]);
+    if (views) state.costumeViews = views;
+    if (items) state.items = items;
+    if (diff) state.diff = diff;
+    if (npcDiff) state.npcDiff = npcDiff;
+
+    document.getElementById('header-sub').textContent = items
+      ? `${Object.keys(state.items).length} items tracked`
+      : 'No snapshot yet — run extract.js first';
+
+    renderChanges();
+    renderBsbPill();
+
+    npcP.then((npc) => {
+      if (npc) state.npcList = npc;
+      state.npcReady = true;
+      if (activeView === 'npc' || activeView === 'mob') ensureTab(activeView);
+    });
+    Promise.all([questP, questDiffP]).then(([qd, qdiff]) => {
+      if (qd) { state.quests = qd.quests || {}; state.questIndex = qd.itemIndex || {}; }
+      if (qdiff && Array.isArray(qdiff.addedIds)) {
+        state.questDiff = qdiff;
+        state.questNewSet = new Set(qdiff.addedIds.map(String));
+        state.questChangedSet = new Set((qdiff.changedIds || []).map(String));
+        const sel = document.getElementById('quest-filter');
+        sel.options[1].textContent = `New this week (${qdiff.addedIds.length})`;
+        sel.options[2].textContent = `Changed this week (${(qdiff.changedIds || []).length})`;
+        sel.style.display = '';
+      }
+      state.questReady = true;
+      // the quest sections of "This Week's Changes" need this data — redraw that view now that it's here
+      if (state.questDiff) renderChanges();
+      // item cards rendered before the quest data arrived have no quest links — redraw the ones on screen
+      if (tabRendered.all) renderAll(document.getElementById('search').value.trim());
+      if (activeView === 'quests') ensureTab('quests');
+    });
+    grfP.then((grf) => {
+      if (grf) state.grfDiff = grf;
+      state.grfReady = true;
+      if (activeView === 'grfdiff') ensureTab('grfdiff');
+    });
+  } catch (err) {
+    document.getElementById('header-sub').textContent = 'Failed to load — is the server running?';
+    console.error(err);
+  }
+}
+
+document.querySelectorAll('nav button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const view = btn.dataset.view;
+    activeView = view;
+    ensureTab(view);
+    document.getElementById('view-changes').style.display = view === 'changes' ? 'block' : 'none';
+    document.getElementById('view-all').style.display = view === 'all' ? 'block' : 'none';
+    document.getElementById('view-npc').style.display = view === 'npc' ? 'block' : 'none';
+    document.getElementById('view-mob').style.display = view === 'mob' ? 'block' : 'none';
+    document.getElementById('view-quests').style.display = view === 'quests' ? 'block' : 'none';
+    document.getElementById('view-grfdiff').style.display = view === 'grfdiff' ? 'block' : 'none';
+  });
+});
+
+let searchDebounceTimer = null;
+document.getElementById('search').addEventListener('input', (e) => {
+  const val = e.target.value.trim();
+  clearTimeout(searchDebounceTimer);
+  searchDebounceTimer = setTimeout(() => renderAll(val), 150);
+});
+
+let descSearchDebounceTimer = null;
+document.getElementById('desc-search').addEventListener('input', () => {
+  clearTimeout(descSearchDebounceTimer);
+  descSearchDebounceTimer = setTimeout(() => renderAll(document.getElementById('search').value.trim()), 250);
+});
+
+for (const view of Object.keys(CREATURE_TABS)) {
+  let timer = null;
+  document.getElementById(`${view}-search`).addEventListener('input', (e) => {
+    const val = e.target.value.trim();
+    clearTimeout(timer);
+    timer = setTimeout(() => renderNpc(view, val), 150);
+  });
+}
+
+let questSearchDebounceTimer = null;
+document.getElementById('quest-search').addEventListener('input', (e) => {
+  const val = e.target.value.trim();
+  clearTimeout(questSearchDebounceTimer);
+  questSearchDebounceTimer = setTimeout(() => renderQuests(val), 150);
+});
+
+document.getElementById('quest-filter').addEventListener('change', () => renderQuests(document.getElementById('quest-search').value.trim()));
+
+// Click-through: item card -> its quests, quest reward chip -> the item.
+document.addEventListener('click', (e) => {
+  const q = e.target.closest('a.q-link');
+  if (q) {
+    document.querySelector('nav button[data-view="quests"]').click();
+    document.getElementById('quest-search').value = q.dataset.q;
+    renderQuests(q.dataset.q);
+    window.scrollTo(0, 0);
+    return;
+  }
+  const i = e.target.closest('a.i-link');
+  if (i) {
+    document.querySelector('nav button[data-view="all"]').click();
+    document.getElementById('desc-search').value = '';
+    document.getElementById('search').value = i.dataset.i;
+    renderAll(i.dataset.i);
+    window.scrollTo(0, 0);
+  }
+});
+
+load();
+</script>
+</body>
+</html>

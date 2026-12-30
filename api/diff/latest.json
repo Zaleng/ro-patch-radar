@@ -1,0 +1,22 @@
+{
+  "comparedAgainst": "2026-12-23_015352.json",
+  "generatedAt": "2026-12-30T04:17:04.998Z",
+  "added": {},
+  "removed": {},
+  "changed": {
+    "1002788": {
+      "identifiedDescriptionNameTh": {
+        "from": "หิน Ragnarok Festa 2025 ที่ช่วยปลุกพลังของตัวละคร\nใช้ติดตั้งที่ Slot 2 ของ Costume Upper ได้ที่ NPC : Vern De Zard โดยมีโอกาสสำเร็จ 100%\n\nCON + 5,\nP.ATK + 5,\nลด Global Cooldown 5%,\nเพิ่ม Damage ทางกายภาพระยะใกล้ 10%\nน้ำหนัก : ^7777771^000000",
+        "to": "หิน Ragnarok Festa 2025 ที่ช่วยปลุกพลังของตัวละคร\nใช้ติดตั้งที่ Slot 2 ของ Costume Upper ได้ที่ NPC : Vern De Zard โดยมีโอกาสสำเร็จ 100%\n\nCON + 5,\nP.ATK + 5,\nลด Global Cooldown 5%,\nเพิ่ม Damage ทางกายภาพระยะไกล 10%\nน้ำหนัก : ^7777771^000000"
+      },
+      "identifiedDescriptionName": {
+        "from": "หิน Ragnarok Festa 2025 ที่ช่วยปลุกพลังของตัวละคร\nใช้ติดตั้งที่ Slot 2 ของ Costume Upper ได้ที่ NPC : Vern De Zard โดยมีโอกาสสำเร็จ 100%\n\nCON + 5,\nP.ATK + 5,\nลด Global Cooldown 5%,\nเพิ่ม Damage ทางกายภาพระยะใกล้ 10%\nน้ำหนัก : ^7777771^000000",
+        "to": "หิน Ragnarok Festa 2025 ที่ช่วยปลุกพลังของตัวละคร\nใช้ติดตั้งที่ Slot 2 ของ Costume Upper ได้ที่ NPC : Vern De Zard โดยมีโอกาสสำเร็จ 100%\n\nCON + 5,\nP.ATK + 5,\nลด Global Cooldown 5%,\nเพิ่ม Damage ทางกายภาพระยะไกล 10%\nน้ำหนัก : ^7777771^000000"
+      },
+      "unidentifiedDescriptionName": {
+        "from": "หิน Ragnarok Festa 2025 ที่ช่วยปลุกพลังของตัวละคร\nใช้ติดตั้งที่ Slot 2 ของ Costume Upper ได้ที่ NPC : Vern De Zard โดยมีโอกาสสำเร็จ 100%\n\nCON + 5,\nP.ATK + 5,\nลด Global Cooldown 5%,\nเพิ่ม Damage ทางกายภาพระยะใกล้ 10%",
+        "to": "หิน Ragnarok Festa 2025 ที่ช่วยปลุกพลังของตัวละคร\nใช้ติดตั้งที่ Slot 2 ของ Costume Upper ได้ที่ NPC : Vern De Zard โดยมีโอกาสสำเร็จ 100%\n\nCON + 5,\nP.ATK + 5,\nลด Global Cooldown 5%,\nเพิ่ม Damage ทางกายภาพระยะไกล 10%"
+      }
+    }
+  }
+}
